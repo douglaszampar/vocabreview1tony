@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Vocabulary Drag and Drop</title>
+
+<style>
+
+body{
+font-family:Arial, Helvetica, sans-serif;
+background:#0E1D2E;
+color:#F4F4F4;
+padding:40px;
+}
+
+h1{
+margin-bottom:40px;
+}
+
+/* WORD BANK */
+
+.words{
+margin-bottom:50px;
+}
+
+.word{
+display:inline-block;
+background:#ff6400;
+padding:14px 28px;
+border-radius:10px;
+margin:10px;
+cursor:grab;
+font-weight:bold;
+font-size:20px;
+}
+
+/* DEFINITIONS */
+
+.definition{
+margin:30px 0;
+font-size:22px;
+display:flex;
+align-items:center;
+}
+
+/* BIG DROP AREA */
+
+.dropzone{
+display:inline-flex;
+align-items:center;
+justify-content:center;
+width:260px;
+height:70px;
+border:4px dashed #ff3b3b;
+margin-right:20px;
+border-radius:10px;
+font-weight:bold;
+font-size:20px;
+transition:0.2s;
+}
+
+.dropzone.hover{
+background:#1d3a56;
+}
+
+.correct{
+border-color:#00e676;
+background:#103b2a;
+}
+
+</style>
+
+</head>
+<body>
+
+<h1>Match the words with the definitions</h1>
+
+<div class="words" id="wordbank"></div>
+
+<div id="definitions"></div>
+
+<script>
+
+/* DATA */
+
+const words = [
+"annoy",
+"challenges",
+"grow",
+"grow up",
+"fate"
+]
+
+const definitions = [
+{answer:"annoy", text:"to make someone feel a little angry or irritated."},
+{answer:"challenges", text:"difficult situations that require effort to solve."},
+{answer:"grow", text:"to become bigger or develop over time."},
+{answer:"growup", text:"to become an adult."},
+{answer:"fate", text:"the idea that events are decided by a power outside our control."}
+]
+
+/* SHUFFLE DEFINITIONS */
+
+definitions.sort(()=>Math.random()-0.5)
+
+/* CREATE WORD BANK */
+
+const bank = document.getElementById("wordbank")
+
+words.forEach(word=>{
+
+const div = document.createElement("div")
+
+div.className="word"
+div.draggable=true
+div.id=word.replace(" ","")
+div.innerText=word
+
+bank.appendChild(div)
+
+})
+
+/* CREATE DEFINITIONS */
+
+const container = document.getElementById("definitions")
+
+definitions.forEach(item=>{
+
+const div = document.createElement("div")
+
+div.className="definition"
+
+div.innerHTML=`
+<div class="dropzone" data-answer="${item.answer}"></div>
+${item.text}
+`
+
+container.appendChild(div)
+
+})
+
+/* DRAG SYSTEM */
+
+const draggableWords = document.querySelectorAll(".word")
+const zones = document.querySelectorAll(".dropzone")
+
+draggableWords.forEach(word=>{
+
+word.addEventListener("dragstart", e=>{
+e.dataTransfer.setData("text", word.id)
+})
+
+})
+
+zones.forEach(zone=>{
+
+zone.addEventListener("dragover", e=>{
+e.preventDefault()
+zone.classList.add("hover")
+})
+
+zone.addEventListener("dragleave", ()=>{
+zone.classList.remove("hover")
+})
+
+zone.addEventListener("drop", e=>{
+
+e.preventDefault()
+zone.classList.remove("hover")
+
+const id = e.dataTransfer.getData("text")
+
+if(id === zone.dataset.answer){
+
+const word = document.getElementById(id)
+
+zone.textContent = word.textContent
+zone.classList.add("correct")
+
+word.style.display="none"
+
+}
+
+})
+
+})
+
+</script>
+
+</body>
+</html>
